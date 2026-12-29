@@ -4,7 +4,7 @@ import path from "path";
 import fileUpload from "express-fileupload"
 import { fileURLToPath } from "url";
 
-import cafeRouter from "./src/routes/cafeRoute.js"
+import kidsitemRouter from "./src/routes/kidsitemRoute.js"
 import categoryRouter from "./src/routes/categoryRoute.js";
 import userRouter from "./src/routes/userRoute.js";
 import cors from "cors"
@@ -23,12 +23,12 @@ app.use('/uploads' , express.static(path.resolve(__dirname,"uploads")))
 app.use(cors())
 connectDB();
 
-app.use("/api/cafe" , cafeRouter )
+app.use("/api/kidsitem" , kidsitemRouter)
 app.use("/api/user" , userRouter )
 app.use("/api/category" , categoryRouter )
 
 
-const PORT = 5000;
+const PORT = 7000;
 
 app.listen(PORT, () => {
   console.log("Сервер успешно запущен: " + PORT);

@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 
 export default async function connectDB(params) {
   try {
-    await mongoose.connect("mongodb://localhost:27017/cafe");
+    await mongoose.connect("mongodb://localhost:27017/kt6");
 
     console.log("Успешное подключение к БД");
   } catch (err) {

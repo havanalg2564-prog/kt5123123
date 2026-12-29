@@ -1,9 +1,9 @@
-import Cafe from "../models/Cafe.js";
+import KidsItem from "../models/KidsItem.js";
 import fileService from "../services/fileService.js";
 
-class cafeControllers {
+class kidsItemControllers {
 
-  async CreateCafe(req, res) {
+  async CreateKidsItem(req, res) {
     try {
         
       let filePath = [];
@@ -20,49 +20,57 @@ class cafeControllers {
         }
       }
 
-      const {title, ingredients, steps, cookingTime, menu, category} = req.body;
-      const newCafe = await Cafe.create({title, ingredients, steps, cookingTime, menu, Category: category, images: filePath 
+      const {title, brand, ageFrom, price, category} = req.body;
+      const newKidsItem = await KidsItem.create({title, brand, ageFrom, price, Category: category, images: filePath, userId: req.user._id
       })
 
-      res.status(200).json(newCafe)
+      res.status(200).json(newKidsItem)
     } catch (err) {
         res.status(400).json("Ошибка при создании товара: " + err)
     }
   }
   
-  async GetAllCafes(req, res) {
+  async GetAllKidsItem(req, res) {
     try {
-      const cafes = await Cafe.find();
-      res.status(200).json(cafes);
+      const { categoryId, brand, age, price } = req.query;
+      const filter = {};
+  
+      if (categoryId) filter.Category = categoryId;
+      if (brand) filter.brand = { $regex: brand, $options: "i" };
+      if (age) filter.ageFrom = { $lte: Number(age) };
+      if (price) filter.price = price;
+  
+      const KidsItems = await KidsItem.find(filter);
+      res.status(200).json(KidsItems);
     } catch (err) {
       res.status(500).json({ message: "Ошибка при получении товаров: " + err.message });
     }
   }
 
-  async GetCafeById(req, res) {
+  async GetKidsItemById(req, res) {
     try {
-      const cafe = await Cafe.findById(req.params.id);
-      if (!cafe) {
+      const KidsItem = await KidsItem.findById(req.params.id);
+      if (!KidsItem) {
         return res.status(404).json({ message: "Товар не найден" });
       }
-      res.status(200).json(cafe);
+      res.status(200).json(KidsItem);
     } catch (err) {
       res.status(500).json({ message: "Ошибка при получении товара: " + err.message });
     }
   }
 
 
-  async UpdateCafe(req, res) {
+  async UpdateKidsItem(req, res) {
     try {
       const {
-        title, ingredients, steps, cookingTime, menu
+        title, brand, ageFrom, price
       } = req.body;
 
-      const updated = await Cafe.findByIdAndUpdate(
+      const updated = await KidsItem.findByIdAndUpdate(
         req.params.id,
         {
           $set: {
-            title, ingredients, steps, cookingTime, menu
+            title, brand, ageFrom, price
           }
         },
         { new: true, runValidators: true }
@@ -79,9 +87,9 @@ class cafeControllers {
   }
 
   
-  async DeleteCafe(req, res) {
+  async DeleteKidsItem(req, res) {
     try {
-      const deleted = await Cafe.findByIdAndDelete(req.params.id);
+      const deleted = await KidsItem.findByIdAndDelete(req.params.id);
       if (!deleted) {
         return res.status(404).json({ message: "Товар не найден" });
       }
@@ -92,4 +100,4 @@ class cafeControllers {
   }
 }
 
-export default new cafeControllers();
+export default new kidsItemControllers();
